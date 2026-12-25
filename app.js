@@ -9,6 +9,8 @@
   const countEl = document.getElementById("visible-count");
   const cardsWordEl = document.getElementById("cards-word");
   const resetBtn = document.getElementById("reset-flips");
+  const shuffleBtn = document.getElementById("shuffle-cards");
+  const liveStatusEl = document.getElementById("live-status");
   const selectAllBtn = document.getElementById("select-all");
   const clearAllBtn = document.getElementById("clear-all");
   const emptySelectAllBtn = document.getElementById("empty-select-all");
@@ -16,6 +18,8 @@
   const selected = new Set(sections.map((section) => section.id));
   const flipped = new Set();
   const cardData = new Map();
+  const allCardIds = [];
+  let shuffledIds = null;
 
   // Assign a stable id to every card, without displaying numbers in the UI.
   sections.forEach((section) => {
@@ -23,6 +27,7 @@
       const id = `${section.id}-${index}`;
       item._cardId = id;
       cardData.set(id, item);
+      allCardIds.push(id);
     });
   });
 
@@ -76,7 +81,7 @@
     return label;
   }
 
-  function createCard(section, item) {
+  function createCard(item) {
     const id = item._cardId;
     const isFlipped = flipped.has(id);
 
@@ -175,18 +180,63 @@
     updateControls();
   }
 
+  function getVisibleItems() {
+    const items = [];
+    sections.forEach((section) => {
+      if (selected.has(section.id)) items.push(...section.items);
+    });
+    return items;
+  }
+
+  function getVisibleOrder() {
+    const items = getVisibleItems();
+    if (!shuffledIds) return items.map((item) => item._cardId);
+    const rank = new Map(shuffledIds.map((id, index) => [id, index]));
+    return items
+      .map((item) => item._cardId)
+      .sort((a, b) => rank.get(a) - rank.get(b));
+  }
+
+  function shuffleCards() {
+    if (getVisibleItems().length < 2) return;
+
+    const currentVisibleOrder = getVisibleOrder();
+    shuffledIds = allCardIds.slice();
+
+    // Fisher-Yates shuffle
+    for (let i = shuffledIds.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffledIds[i], shuffledIds[j]] = [shuffledIds[j], shuffledIds[i]];
+    }
+
+    // Make sure the visible order actually changes.
+    const newVisibleOrder = getVisibleOrder();
+    if (newVisibleOrder.every((id, index) => id === currentVisibleOrder[index])) {
+      const firstId = currentVisibleOrder[0];
+      const lastId = currentVisibleOrder[currentVisibleOrder.length - 1];
+      const firstPos = shuffledIds.indexOf(firstId);
+      const lastPos = shuffledIds.indexOf(lastId);
+      [shuffledIds[firstPos], shuffledIds[lastPos]] = [shuffledIds[lastPos], shuffledIds[firstPos]];
+    }
+
+    renderCards();
+    liveStatusEl.textContent = "Cards shuffled.";
+  }
+
   function renderCards() {
     const fragment = document.createDocumentFragment();
-    let visibleTotal = 0;
+    const visibleItems = getVisibleItems();
 
-    sections.forEach((section) => {
-      if (!selected.has(section.id)) return;
-      section.items.forEach((item) => {
-        fragment.append(createCard(section, item));
-        visibleTotal += 1;
-      });
+    if (shuffledIds) {
+      const rank = new Map(shuffledIds.map((id, index) => [id, index]));
+      visibleItems.sort((a, b) => rank.get(a._cardId) - rank.get(b._cardId));
+    }
+
+    visibleItems.forEach((item) => {
+      fragment.append(createCard(item));
     });
 
+    const visibleTotal = visibleItems.length;
     cardsEl.replaceChildren(fragment);
 
     const hasCards = visibleTotal > 0;
@@ -195,6 +245,7 @@
 
     countEl.textContent = String(visibleTotal);
     cardsWordEl.textContent = pluralCards(visibleTotal);
+    shuffleBtn.disabled = visibleTotal < 2;
   }
 
   function updateControls() {
@@ -204,6 +255,7 @@
     selectAllBtn.disabled = allSelected;
     clearAllBtn.disabled = noneSelected;
     resetBtn.disabled = flipped.size === 0;
+    shuffleBtn.disabled = getVisibleItems().length < 2;
 
     document.querySelectorAll(".filter-check").forEach((checkbox) => {
       const sectionId = checkbox.dataset.sectionId;
@@ -225,6 +277,7 @@
   function clearAll() {
     selected.clear();
     flipped.clear();
+    shuffledIds = null;
     updateControls();
     renderCards();
   }
@@ -252,6 +305,7 @@
   });
 
   resetBtn.addEventListener("click", resetFlips);
+  shuffleBtn.addEventListener("click", shuffleCards);
   selectAllBtn.addEventListener("click", selectAll);
   clearAllBtn.addEventListener("click", clearAll);
   emptySelectAllBtn.addEventListener("click", selectAll);

@@ -10,6 +10,7 @@ Double-click `index.html`, or open it in any modern browser. No server or instal
 
 - Use the **Sections** menu to choose which lectures to show. A check mark means the section is included; a cross means it is hidden.
 - Click **Select all** or **Clear all** to show or hide every section.
+- Click **Shuffle** to randomize the order of the visible cards. It keeps your current filters and flipped cards; **Clear all** resets the order.
 - Click a card to flip it from the question to the short answer. Click it again to return to the question.
 - **Flip all back** returns every visible card to the question side.
 - Your section selection and flipped cards update instantly. The layout adapts to desktop and mobile screens.

@@ -51,10 +51,17 @@
           <span class="results-dot" aria-hidden="true"></span>
           <span>Showing <strong id="visible-count">63</strong> <span id="cards-word">cards</span></span>
         </div>
-        <button type="button" id="reset-flips" class="ghost-btn" disabled>
-          <span aria-hidden="true">↺</span> Flip all back
-        </button>
+        <div class="content-actions">
+          <button type="button" id="shuffle-cards" class="ghost-btn" title="Shuffle the visible cards">
+            <span aria-hidden="true">⇄</span> Shuffle
+          </button>
+          <button type="button" id="reset-flips" class="ghost-btn" disabled>
+            <span aria-hidden="true">↺</span> Flip all back
+          </button>
+        </div>
       </div>
+
+      <div id="live-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
       <div id="cards" class="cards-grid" role="list" aria-label="Question cards"></div>
 

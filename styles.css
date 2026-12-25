@@ -406,6 +406,26 @@ h1 {
   margin: 1px 2px 16px;
 }
 
+.content-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .results-info {
   display: inline-flex;
   align-items: center;
@@ -796,6 +816,10 @@ h1 {
     flex-direction: column;
     gap: 10px;
     margin-bottom: 14px;
+  }
+
+  .content-actions {
+    justify-content: flex-start;
   }
 
   .cards-grid {
