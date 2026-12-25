@@ -20,3 +20,7 @@ Double-click `index.html`, or open it in any modern browser. No server or instal
 - `styles.css` — layout, theme and flip animation
 - `data.js` — all sections, questions and short answers
 - `app.js` — filters, card rendering, flip behavior and accessibility labels
+
+## License
+
+MIT License © 2026 Ali (Guliyev-Ali). See [LICENSE](LICENSE).
